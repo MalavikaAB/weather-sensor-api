@@ -1,6 +1,6 @@
 package com.weather.sensor.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import com.weather.sensor.model.MetricType;
 
@@ -17,6 +17,6 @@ public record SensorReadingRequest(
         @Schema(example = "22.5")
         @NotNull Double value,
 
-        @Schema(example = "2026-11-15T10:00:00")
-        @NotNull LocalDateTime timestamp) {
+        @Schema(example = "2026-11-15T10:00:00Z")
+        @NotNull Instant timestamp) {
 }

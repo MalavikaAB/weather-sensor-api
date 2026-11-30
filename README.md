@@ -45,7 +45,7 @@ Open http://localhost:8080/swagger-ui.html to see and call every endpoint from t
 
 ## API
 
-Date-times use the format `yyyy-MM-ddTHH:mm:ss` without a time zone, e.g. `2026-11-15T10:00:00`.
+Date-times are ISO-8601 instants and must include a time zone: either `Z` for UTC (e.g. `2026-11-15T10:00:00Z`) or an offset (e.g. `2026-11-15T10:00:00+01:00`). They are stored in UTC, and responses always use UTC. A date-time without a time zone is rejected with `400 Bad Request`. In query parameters, encode `+` as `%2B` (e.g. `2026-11-15T10:00:00%2B01:00`).
 
 ### Save a reading
 
@@ -56,7 +56,7 @@ Date-times use the format `yyyy-MM-ddTHH:mm:ss` without a time zone, e.g. `2026-
   "sensorId": "sensor1",
   "metricType": "TEMPERATURE",
   "value": 22.5,
-  "timestamp": "2026-11-15T10:00:00"
+  "timestamp": "2026-11-15T10:00:00Z"
 }
 ```
 
@@ -65,7 +65,7 @@ Date-times use the format `yyyy-MM-ddTHH:mm:ss` without a time zone, e.g. `2026-
 | `sensorId`   | Yes      | Identifier of the sensor (not blank)                 |
 | `metricType` | Yes      | One of the supported metric types (see below)        |
 | `value`      | Yes      | The measured value                                   |
-| `timestamp`  | Yes      | When the reading was taken (ISO-8601, e.g. `2026-11-15T10:00:00`) |
+| `timestamp`  | Yes      | When the reading was taken (e.g. `2026-11-15T10:00:00Z`) |
 
 Responses:
 - `201 Created`: the reading was saved (empty body)
@@ -79,29 +79,29 @@ Responses:
 |--------------|----------|--------------------------------------------------------------|
 | `metricType` | Yes      | The metric to average, e.g. `TEMPERATURE`                    |
 | `sensorId`   | No       | Average for this sensor only; omit to average all sensors    |
-| `from`       | Yes      | Start of the range, **inclusive** (ISO-8601 date-time)       |
-| `to`         | Yes      | End of the range, **exclusive** (ISO-8601 date-time)         |
+| `from`       | Yes      | Start of the range, **inclusive** (date-time with time zone)  |
+| `to`         | Yes      | End of the range, **exclusive** (date-time with time zone)    |
 
-The range includes `from` and excludes `to`. For example, `from=2026-11-01T00:00:00&to=2026-12-01T00:00:00` covers all of November.
+The range includes `from` and excludes `to`. For example, `from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z` covers all of November (UTC).
 
 Example:
 
 ```
-GET /api/readings/average?metricType=TEMPERATURE&sensorId=sensor1&from=2026-11-01T00:00:00&to=2026-12-01T00:00:00
+GET /api/readings/average?metricType=TEMPERATURE&sensorId=sensor1&from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z
 ```
 
 ```json
 {
   "metricType": "TEMPERATURE",
   "sensorId": "sensor1",
-  "from": "2026-11-01T00:00:00",
-  "to": "2026-12-01T00:00:00",
+  "from": "2026-11-01T00:00:00Z",
+  "to": "2026-12-01T00:00:00Z",
   "average": 22.5
 }
 ```
 
 Responses:
-- `200 OK`: `average` is `null` when there are no matching readings, and `sensorId` is `null` when averaging all sensors
+- `200 OK`: `average` is `null` when there are no matching readings, and `sensorId` is omitted when averaging all sensors
 - `400 Bad Request`: a required parameter is missing, or the metric type or a date is invalid
 
 ### Supported metric types

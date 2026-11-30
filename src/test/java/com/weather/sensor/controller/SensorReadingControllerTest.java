@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,8 +28,8 @@ class SensorReadingControllerTest {
 
     private static final String SENSOR_ID = "sensor1";
     private static final MetricType METRIC_TYPE = MetricType.TEMPERATURE;
-    private static final LocalDateTime FROM = LocalDateTime.of(2026, 1, 1, 0, 0);
-    private static final LocalDateTime TO = LocalDateTime.of(2026, 1, 2, 0, 0);
+    private static final Instant FROM = Instant.parse("2026-01-01T00:00:00Z");
+    private static final Instant TO = Instant.parse("2026-01-02T00:00:00Z");
 
     @Autowired
     private MockMvc mockMvc;
@@ -42,13 +42,13 @@ class SensorReadingControllerTest {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5, "timestamp": "2026-01-01T10:00:00"}
+                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5, "timestamp": "2026-01-01T10:00:00Z"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(content().string(""));
 
         verify(sensorReadingService).saveReading(
-                new SensorReadingRequest(SENSOR_ID, METRIC_TYPE, 22.5, LocalDateTime.of(2026, 1, 1, 10, 0)));
+                new SensorReadingRequest(SENSOR_ID, METRIC_TYPE, 22.5, Instant.parse("2026-01-01T10:00:00Z")));
     }
 
     @Test
@@ -56,7 +56,7 @@ class SensorReadingControllerTest {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "timestamp": "2026-01-01T10:00:00"}
+                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "timestamp": "2026-01-01T10:00:00Z"}
                                 """))
                 .andExpect(status().isBadRequest());
 
@@ -68,7 +68,7 @@ class SensorReadingControllerTest {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "foo", "value": 22.5, "timestamp": "2026-01-01T10:00:00"}
+                                {"sensorId": "sensor1", "metricType": "foo", "value": 22.5, "timestamp": "2026-01-01T10:00:00Z"}
                                 """))
                 .andExpect(status().isBadRequest());
 
@@ -96,8 +96,8 @@ class SensorReadingControllerTest {
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "TEMPERATURE")
                         .param("sensorId", SENSOR_ID)
-                        .param("from", "2026-01-01T00:00:00")
-                        .param("to", "2026-01-02T00:00:00"))
+                        .param("from", "2026-01-01T00:00:00Z")
+                        .param("to", "2026-01-02T00:00:00Z"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sensorId").value(SENSOR_ID))
                 .andExpect(jsonPath("$.average").value(25.0));
@@ -110,8 +110,8 @@ class SensorReadingControllerTest {
 
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "TEMPERATURE")
-                        .param("from", "2026-01-01T00:00:00")
-                        .param("to", "2026-01-02T00:00:00"))
+                        .param("from", "2026-01-01T00:00:00Z")
+                        .param("to", "2026-01-02T00:00:00Z"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sensorId").doesNotExist())
                 .andExpect(jsonPath("$.average").value(30.0));
@@ -121,8 +121,8 @@ class SensorReadingControllerTest {
     void testGetAverage_invalidMetricType_returnsBadRequest() throws Exception {
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "foo")
-                        .param("from", "2026-01-01T00:00:00")
-                        .param("to", "2026-01-02T00:00:00"))
+                        .param("from", "2026-01-01T00:00:00Z")
+                        .param("to", "2026-01-02T00:00:00Z"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(sensorReadingService);
@@ -132,7 +132,7 @@ class SensorReadingControllerTest {
     void testGetAverage_missingFromInput_returnsBadRequest() throws Exception {
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "TEMPERATURE")
-                        .param("to", "2026-01-02T00:00:00"))
+                        .param("to", "2026-01-02T00:00:00Z"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(sensorReadingService);
@@ -146,8 +146,8 @@ class SensorReadingControllerTest {
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "TEMPERATURE")
                         .param("sensorId", SENSOR_ID)
-                        .param("from", "2026-01-01T00:00:00")
-                        .param("to", "2026-01-02T00:00:00"))
+                        .param("from", "2026-01-01T00:00:00Z")
+                        .param("to", "2026-01-02T00:00:00Z"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.detail").value("An unexpected error occurred"));
     }

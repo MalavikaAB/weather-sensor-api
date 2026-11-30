@@ -7,7 +7,7 @@ import com.weather.sensor.model.SensorReading;
 import com.weather.sensor.repository.SensorReadingRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Service
 public class SensorReadingService {
@@ -25,7 +25,7 @@ public class SensorReadingService {
 
     // Get the average reading for a given metric type, sensor ID (optional), and time range.
     public AverageResponse getAverage(MetricType metricType, String sensorId,
-                                      LocalDateTime from, LocalDateTime to) {
+                                      Instant from, Instant to) {
         Double average = (sensorId == null)
                 ? repository.averageForAllSensors(metricType, from, to)
                 : repository.averageForSensor(sensorId, metricType, from, to);

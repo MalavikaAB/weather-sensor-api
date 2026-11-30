@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,14 +22,14 @@ class SensorReadingRepositoryTest {
 
     @BeforeEach
     void setup() {
-        sensorReadingRepository.save(new SensorReading("sensor1", MetricType.TEMPERATURE, 25.0, LocalDateTime.now().minusHours(1)));
-        sensorReadingRepository.save(new SensorReading("sensor2", MetricType.TEMPERATURE, 35.0, LocalDateTime.now().minusMinutes(30)));
+        sensorReadingRepository.save(new SensorReading("sensor1", MetricType.TEMPERATURE, 25.0, Instant.now().minus(Duration.ofHours(1))));
+        sensorReadingRepository.save(new SensorReading("sensor2", MetricType.TEMPERATURE, 35.0, Instant.now().minus(Duration.ofMinutes(30))));
     }
 
     @Test
     void testAverageForAllSensors() {
         // when
-        Double average = sensorReadingRepository.averageForAllSensors(MetricType.TEMPERATURE, LocalDateTime.now().minusHours(2), LocalDateTime.now());
+        Double average = sensorReadingRepository.averageForAllSensors(MetricType.TEMPERATURE, Instant.now().minus(Duration.ofHours(2)), Instant.now());
 
         // then
         assertNotNull(average);
@@ -38,7 +39,7 @@ class SensorReadingRepositoryTest {
     @Test
     void testAverageForSensor() {
         // when
-        Double average = sensorReadingRepository.averageForSensor("sensor1", MetricType.TEMPERATURE, LocalDateTime.now().minusHours(2), LocalDateTime.now());
+        Double average = sensorReadingRepository.averageForSensor("sensor1", MetricType.TEMPERATURE, Instant.now().minus(Duration.ofHours(2)), Instant.now());
 
         // then
         assertNotNull(average);
@@ -48,7 +49,7 @@ class SensorReadingRepositoryTest {
     @Test
     void testAverageForSensorWithNoReadings() {
         // when
-        Double average = sensorReadingRepository.averageForSensor("sensor3", MetricType.TEMPERATURE, LocalDateTime.now().minusHours(2), LocalDateTime.now());
+        Double average = sensorReadingRepository.averageForSensor("sensor3", MetricType.TEMPERATURE, Instant.now().minus(Duration.ofHours(2)), Instant.now());
 
         // then
         assertNull(average); // since 0 might be a valid reading, we return null to indicate no readings were found.

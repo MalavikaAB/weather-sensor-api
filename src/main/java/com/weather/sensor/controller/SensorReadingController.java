@@ -1,6 +1,6 @@
 package com.weather.sensor.controller;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,8 +39,8 @@ public class SensorReadingController {
     public AverageResponse getAverage(
             @RequestParam MetricType metricType,
             @RequestParam(required = false) String sensorId,
-            @Parameter(example = "2026-11-01T00:00:00") @RequestParam LocalDateTime from,
-            @Parameter(example = "2026-12-01T00:00:00") @RequestParam LocalDateTime to) {
+            @Parameter(example = "2026-11-01T00:00:00Z") @RequestParam Instant from,
+            @Parameter(example = "2026-12-01T00:00:00Z") @RequestParam Instant to) {
         return sensorReadingService.getAverage(metricType, sensorId, from, to);
     }
 }

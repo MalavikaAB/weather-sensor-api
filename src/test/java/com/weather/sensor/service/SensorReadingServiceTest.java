@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,8 +24,8 @@ class SensorReadingServiceTest {
 
     private static final String SENSOR_ID = "sensor1";
     private static final MetricType METRIC_TYPE = MetricType.TEMPERATURE;
-    private static final LocalDateTime FROM = LocalDateTime.of(2026, 1, 1, 0, 0);
-    private static final LocalDateTime TO = LocalDateTime.of(2026, 1, 2, 0, 0);
+    private static final Instant FROM = Instant.parse("2026-01-01T00:00:00Z");
+    private static final Instant TO = Instant.parse("2026-01-02T00:00:00Z");
 
     @Mock
     private SensorReadingRepository sensorReadingRepository;
@@ -36,7 +36,7 @@ class SensorReadingServiceTest {
     @Test
     void testSaveReading() {
         // given
-        LocalDateTime timestamp = LocalDateTime.of(2026, 1, 1, 10, 0);
+        Instant timestamp = Instant.parse("2026-01-01T10:00:00Z");
         SensorReadingRequest request = new SensorReadingRequest(SENSOR_ID, METRIC_TYPE, 22.5, timestamp);
 
         // when

@@ -1,6 +1,6 @@
 package com.weather.sensor.model;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,12 +29,12 @@ public class SensorReading {
     private Double value;
 
     @Column(name = "recorded_at", nullable = false)
-    private LocalDateTime timestamp;
+    private Instant timestamp;
 
     protected SensorReading() {
     }
 
-    public SensorReading(String sensorId, MetricType metricType, Double value, LocalDateTime timestamp) {
+    public SensorReading(String sensorId, MetricType metricType, Double value, Instant timestamp) {
         this.sensorId = sensorId;
         this.metricType = metricType;
         this.value = value;
@@ -57,7 +57,7 @@ public class SensorReading {
         return value;
     }
 
-    public LocalDateTime getTimestamp() {
+    public Instant getTimestamp() {
         return timestamp;
     }
 }

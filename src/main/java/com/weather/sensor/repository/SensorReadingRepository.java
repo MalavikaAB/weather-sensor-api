@@ -3,7 +3,7 @@ package com.weather.sensor.repository;
 import com.weather.sensor.model.SensorReading;
 import com.weather.sensor.model.MetricType;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -18,8 +18,8 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
               AND r.timestamp < :to
             """)
     Double averageForAllSensors(@Param("metricType") MetricType metricType,
-                                @Param("from") LocalDateTime from,
-                                @Param("to") LocalDateTime to);
+                                @Param("from") Instant from,
+                                @Param("to") Instant to);
 
     @Query("""
             SELECT AVG(r.value) FROM SensorReading r
@@ -30,6 +30,6 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading, Lo
             """)
     Double averageForSensor(@Param("sensorId") String sensorId,
                             @Param("metricType") MetricType metricType,
-                            @Param("from") LocalDateTime from,
-                            @Param("to") LocalDateTime to);
+                            @Param("from") Instant from,
+                            @Param("to") Instant to);
 }
