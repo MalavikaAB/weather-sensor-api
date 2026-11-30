@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,23 +43,25 @@ class SensorReadingControllerTest {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5, "timestamp": "2026-01-01T10:00:00Z"}
+                                {"sensorId": "sensor1", "timestamp": "2026-01-01T10:00:00Z", "metrics": {"TEMPERATURE": 22.5, "HUMIDITY": 60.0}}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(content().string(""));
 
-        verify(sensorReadingService).saveReading(
-                new SensorReadingRequest(SENSOR_ID, METRIC_TYPE, 22.5, Instant.parse("2026-01-01T10:00:00Z")));
+        verify(sensorReadingService).saveReading(new SensorReadingRequest(SENSOR_ID,
+                Instant.parse("2026-01-01T10:00:00Z"),
+                Map.of(MetricType.TEMPERATURE, 22.5, MetricType.HUMIDITY, 60.0)));
     }
 
     @Test
-    void testSaveReading_missingValue_returnsBadRequest() throws Exception {
+    void testSaveReading_emptyMetrics_returnsBadRequest() throws Exception {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "timestamp": "2026-01-01T10:00:00Z"}
+                                {"sensorId": "sensor1", "timestamp": "2026-01-01T10:00:00Z", "metrics": {}}
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.metrics").exists());
 
         verifyNoInteractions(sensorReadingService);
     }
@@ -68,7 +71,7 @@ class SensorReadingControllerTest {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "foo", "value": 22.5, "timestamp": "2026-01-01T10:00:00Z"}
+                                {"sensorId": "sensor1", "timestamp": "2026-01-01T10:00:00Z", "metrics": {"FOO": 22.5}}
                                 """))
                 .andExpect(status().isBadRequest());
 
@@ -80,7 +83,7 @@ class SensorReadingControllerTest {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5}
+                                {"sensorId": "sensor1", "metrics": {"TEMPERATURE": 22.5}}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.timestamp").value("must not be null"));

@@ -6,8 +6,10 @@ import com.weather.sensor.model.MetricType;
 import com.weather.sensor.model.SensorReading;
 import com.weather.sensor.repository.SensorReadingRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class SensorReadingService {
@@ -18,9 +20,14 @@ public class SensorReadingService {
     }
 
     // Save a new sensor reading
+    @Transactional
     public void saveReading(SensorReadingRequest request) {
-        repository.save(new SensorReading(
-                request.sensorId(), request.metricType(), request.value(), request.timestamp()));
+        List<SensorReading> readings = request.metrics().entrySet().stream()
+                .map(metric -> new SensorReading(
+                        request.sensorId(), metric.getKey(), metric.getValue(), request.timestamp()))
+                .toList();
+
+        repository.saveAll(readings);
     }
 
     // Get the average reading for a given metric type, sensor ID (optional), and time range.

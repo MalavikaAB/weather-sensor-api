@@ -1,10 +1,14 @@
 package com.weather.sensor.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,19 +41,19 @@ class SensorReadingServiceTest {
     void testSaveReading() {
         // given
         Instant timestamp = Instant.parse("2026-01-01T10:00:00Z");
-        SensorReadingRequest request = new SensorReadingRequest(SENSOR_ID, METRIC_TYPE, 22.5, timestamp);
+        Map<MetricType, Double> metrics = Map.of(MetricType.TEMPERATURE, 22.5, MetricType.HUMIDITY, 60.0);
+        SensorReadingRequest request = new SensorReadingRequest(SENSOR_ID, timestamp, metrics);
 
         // when
         sensorReadingService.saveReading(request);
 
         // then
-        ArgumentCaptor<SensorReading> captor = ArgumentCaptor.forClass(SensorReading.class);
-        verify(sensorReadingRepository).save(captor.capture());
-        SensorReading saved = captor.getValue();
-        assertEquals(SENSOR_ID, saved.getSensorId());
-        assertEquals(METRIC_TYPE, saved.getMetricType());
-        assertEquals(22.5, saved.getValue());
-        assertEquals(timestamp, saved.getTimestamp());
+        ArgumentCaptor<List<SensorReading>> captor = ArgumentCaptor.captor();
+        verify(sensorReadingRepository).saveAll(captor.capture());
+        List<SensorReading> saved = captor.getValue();
+        assertEquals(2, saved.size());
+        assertTrue(saved.stream().allMatch(r -> r.getSensorId().equals(SENSOR_ID) && r.getTimestamp().equals(timestamp)));
+        assertEquals(metrics, saved.stream().collect(Collectors.toMap(SensorReading::getMetricType, SensorReading::getValue)));
     }
 
     @Test

@@ -51,24 +51,30 @@ Date-times are ISO-8601 instants and must include a time zone: either `Z` for UT
 
 `POST /api/readings`
 
+A sensor sends one or more metrics measured at the same moment:
+
 ```json
 {
   "sensorId": "sensor1",
-  "metricType": "TEMPERATURE",
-  "value": 22.5,
-  "timestamp": "2026-11-15T10:00:00Z"
+  "timestamp": "2026-11-15T10:00:00Z",
+  "metrics": {
+    "TEMPERATURE": 22.5,
+    "HUMIDITY": 60.0,
+    "WIND_SPEED": 12.3
+  }
 }
 ```
 
-| Field        | Required | Description                                          |
-|--------------|----------|------------------------------------------------------|
-| `sensorId`   | Yes      | Identifier of the sensor (not blank)                 |
-| `metricType` | Yes      | One of the supported metric types (see below)        |
-| `value`      | Yes      | The measured value                                   |
-| `timestamp`  | Yes      | When the reading was taken (e.g. `2026-11-15T10:00:00Z`) |
+| Field       | Required | Description                                                         |
+|-------------|----------|---------------------------------------------------------------------|
+| `sensorId`  | Yes      | Identifier of the sensor (not blank)                                |
+| `timestamp` | Yes      | When the readings were taken (e.g. `2026-11-15T10:00:00Z`)          |
+| `metrics`   | Yes      | At least one metric; keys are metric types (see below), values are the measured values (not null) |
+
+Each metric is stored as a separate reading. All metrics in a request are saved together: if one fails, none are saved.
 
 Responses:
-- `201 Created`: the reading was saved (empty body)
+- `201 Created`: the readings were saved (empty body)
 - `400 Bad Request`: a field is missing or invalid (see [Error responses](#error-responses))
 
 ### Get an average

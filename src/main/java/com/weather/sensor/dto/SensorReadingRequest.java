@@ -1,22 +1,22 @@
 package com.weather.sensor.dto;
 
 import java.time.Instant;
+import java.util.Map;
 
 import com.weather.sensor.model.MetricType;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 public record SensorReadingRequest(
         @Schema(example = "sensor1")
         @NotBlank String sensorId,
 
-        @NotNull MetricType metricType,
-
-        @Schema(example = "22.5")
-        @NotNull Double value,
-
         @Schema(example = "2026-11-15T10:00:00Z")
-        @NotNull Instant timestamp) {
+        @NotNull Instant timestamp,
+
+        @Schema(example = "{\"TEMPERATURE\": 22.5, \"HUMIDITY\": 60.0}")
+        @NotEmpty Map<MetricType, @NotNull Double> metrics) {
 }
