@@ -1,6 +1,15 @@
 package com.weather.sensor.model;
 
+import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "sensor_reading")
@@ -16,11 +25,19 @@ public class SensorReading {
     @Enumerated(EnumType.STRING)
     private MetricType metricType;
 
-    @Column(name = "value", nullable = false)
+    @Column(name = "reading_value", nullable = false)
     private Double value;
 
-    @Column(name = "timestamp", nullable = false)
+    @Column(name = "recorded_at", nullable = false)
     private LocalDateTime timestamp;
 
-    // Getters and Setters
+    protected SensorReading() {
+    }
+
+    public SensorReading(String sensorId, MetricType metricType, Double value, LocalDateTime timestamp) {
+        this.sensorId = sensorId;
+        this.metricType = metricType;
+        this.value = value;
+        this.timestamp = timestamp;
+    }
 }
