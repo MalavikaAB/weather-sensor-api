@@ -82,7 +82,8 @@ class SensorReadingControllerTest {
                         .content("""
                                 {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5}
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.timestamp").value("must not be null"));
 
         verifyNoInteractions(sensorReadingService);
     }
@@ -135,5 +136,19 @@ class SensorReadingControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(sensorReadingService);
+    }
+
+    @Test
+    void testGetAverage_unexpectedError_returnsInternalServerError() throws Exception {
+        when(sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO))
+                .thenThrow(new RuntimeException("database connection lost"));
+
+        mockMvc.perform(get("/api/readings/average")
+                        .param("metricType", "TEMPERATURE")
+                        .param("sensorId", SENSOR_ID)
+                        .param("from", "2026-01-01T00:00:00")
+                        .param("to", "2026-01-02T00:00:00"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.detail").value("An unexpected error occurred"));
     }
 }
