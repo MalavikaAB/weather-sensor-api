@@ -45,6 +45,8 @@ Open http://localhost:8080/swagger-ui.html to see and call every endpoint from t
 
 ## API
 
+Date-times use the format `yyyy-MM-ddTHH:mm:ss` without a time zone, e.g. `2026-11-15T10:00:00`.
+
 ### Save a reading
 
 `POST /api/readings`

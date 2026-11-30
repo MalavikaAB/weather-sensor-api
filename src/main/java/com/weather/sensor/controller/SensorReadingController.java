@@ -16,6 +16,7 @@ import com.weather.sensor.dto.SensorReadingRequest;
 import com.weather.sensor.model.MetricType;
 import com.weather.sensor.service.SensorReadingService;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 
 @RestController
@@ -38,8 +39,8 @@ public class SensorReadingController {
     public AverageResponse getAverage(
             @RequestParam MetricType metricType,
             @RequestParam(required = false) String sensorId,
-            @RequestParam LocalDateTime from,
-            @RequestParam LocalDateTime to) {
+            @Parameter(example = "2026-11-01T00:00:00") @RequestParam LocalDateTime from,
+            @Parameter(example = "2026-12-01T00:00:00") @RequestParam LocalDateTime to) {
         return sensorReadingService.getAverage(metricType, sensorId, from, to);
     }
 }
