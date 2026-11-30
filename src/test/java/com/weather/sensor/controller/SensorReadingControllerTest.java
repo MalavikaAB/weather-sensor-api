@@ -1,8 +1,11 @@
 package com.weather.sensor.controller;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,10 +14,12 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.weather.sensor.dto.AverageResponse;
+import com.weather.sensor.dto.SensorReadingRequest;
 import com.weather.sensor.model.MetricType;
 import com.weather.sensor.service.SensorReadingService;
 
@@ -31,6 +36,56 @@ class SensorReadingControllerTest {
 
     @MockitoBean
     private SensorReadingService sensorReadingService;
+
+    @Test
+    void testSaveReading_validRequest_returnsCreated() throws Exception {
+        mockMvc.perform(post("/api/readings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5, "timestamp": "2026-01-01T10:00:00"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(content().string(""));
+
+        verify(sensorReadingService).saveReading(
+                new SensorReadingRequest(SENSOR_ID, METRIC_TYPE, 22.5, LocalDateTime.of(2026, 1, 1, 10, 0)));
+    }
+
+    @Test
+    void testSaveReading_missingValue_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/readings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "timestamp": "2026-01-01T10:00:00"}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(sensorReadingService);
+    }
+
+    @Test
+    void testSaveReading_invalidMetricType_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/readings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"sensorId": "sensor1", "metricType": "foo", "value": 22.5, "timestamp": "2026-01-01T10:00:00"}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(sensorReadingService);
+    }
+
+    @Test
+    void testSaveReading_missingTimestamp_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/readings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"sensorId": "sensor1", "metricType": "TEMPERATURE", "value": 22.5}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(sensorReadingService);
+    }
 
     @Test
     void testGetAverage_forSensor_returnsResponse() throws Exception {

@@ -40,4 +40,24 @@ public class SensorReading {
         this.value = value;
         this.timestamp = timestamp;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getSensorId() {
+        return sensorId;
+    }
+
+    public MetricType getMetricType() {
+        return metricType;
+    }
+
+    public Double getValue() {
+        return value;
+    }
+
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
 }
