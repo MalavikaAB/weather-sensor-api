@@ -171,3 +171,11 @@ src/main/java/com/weather/sensor
 
 - `from` is not yet checked to be before `to`; a reversed range returns `average: null`.
 - No range checks on values (e.g. humidity above 100 % is accepted).
+- The same reading posted twice (e.g. a client retry) is stored twice and counted twice in averages.
+- Adding a new metric type requires recreating the database (delete `data/`). Hibernate creates `metric_type` as an H2 enum column and `ddl-auto=update` does not change existing columns.
+
+## Production considerations
+
+- **Database and schema:** PostgreSQL, with the schema managed by Liquibase and `ddl-auto=validate`. `metric_type` as `varchar` without a CHECK constraint, so a new metric only needs a new enum value.
+- **Duplicates and retries:** a unique constraint on `(sensor_id, metric_type, recorded_at)`, with duplicates returning `409 Conflict` or being ignored (idempotent ingestion).
+- **Security:** authentication per sensor (e.g. API keys) and rate limiting on ingestion.
