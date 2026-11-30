@@ -1,15 +1,15 @@
 # Weather Sensor API
 
-A Spring Boot REST API for collecting and querying readings from weather sensors, such as temperature, humidity, wind speed, pressure and precipitation.
-
-> Work in progress: the data model and repository are in place; REST endpoints are not yet implemented.
+A Spring Boot REST API that receives readings from weather sensors (temperature, humidity, wind speed, pressure, precipitation) and returns average values for a sensor or for all sensors over a date range.
 
 ## Tech stack
 
 - Java 21
-- Spring Boot 4.2 (Web MVC, Data JPA)
-- H2 in-memory database
+- Spring Boot 4.2 (Web MVC, Data JPA, Validation)
+- H2 database (file-based, so data persists across restarts)
+- springdoc-openapi (Swagger UI)
 - Gradle
+- JUnit 5, Mockito, MockMvc
 
 ## Getting started
 
@@ -33,34 +33,133 @@ gradlew.bat bootRun
 
 The application starts on `http://localhost:8080`.
 
+### Try it in Swagger UI
+
+Open http://localhost:8080/swagger-ui.html to see and call every endpoint from the browser. The OpenAPI specification is at http://localhost:8080/v3/api-docs.
+
 ### Run the tests
 
 ```bash
 ./gradlew test
 ```
 
+## API
+
+### Save a reading
+
+`POST /api/readings`
+
+```json
+{
+  "sensorId": "sensor1",
+  "metricType": "TEMPERATURE",
+  "value": 22.5,
+  "timestamp": "2026-11-15T10:00:00"
+}
+```
+
+| Field        | Required | Description                                          |
+|--------------|----------|------------------------------------------------------|
+| `sensorId`   | Yes      | Identifier of the sensor (not blank)                 |
+| `metricType` | Yes      | One of the supported metric types (see below)        |
+| `value`      | Yes      | The measured value                                   |
+| `timestamp`  | Yes      | When the reading was taken (ISO-8601, e.g. `2026-11-15T10:00:00`) |
+
+Responses:
+- `201 Created`: the reading was saved (empty body)
+- `400 Bad Request`: a field is missing or invalid (see [Error responses](#error-responses))
+
+### Get an average
+
+`GET /api/readings/average`
+
+| Parameter    | Required | Description                                                  |
+|--------------|----------|--------------------------------------------------------------|
+| `metricType` | Yes      | The metric to average, e.g. `TEMPERATURE`                    |
+| `sensorId`   | No       | Average for this sensor only; omit to average all sensors    |
+| `from`       | Yes      | Start of the range, **inclusive** (ISO-8601 date-time)       |
+| `to`         | Yes      | End of the range, **exclusive** (ISO-8601 date-time)         |
+
+The range includes `from` and excludes `to`. For example, `from=2026-11-01T00:00:00&to=2026-12-01T00:00:00` covers all of November.
+
+Example:
+
+```
+GET /api/readings/average?metricType=TEMPERATURE&sensorId=sensor1&from=2026-11-01T00:00:00&to=2026-12-01T00:00:00
+```
+
+```json
+{
+  "metricType": "TEMPERATURE",
+  "sensorId": "sensor1",
+  "from": "2026-11-01T00:00:00",
+  "to": "2026-12-01T00:00:00",
+  "average": 22.5
+}
+```
+
+Responses:
+- `200 OK`: `average` is `null` when there are no matching readings, and `sensorId` is `null` when averaging all sensors
+- `400 Bad Request`: a required parameter is missing, or the metric type or a date is invalid
+
+### Supported metric types
+
+`TEMPERATURE`, `HUMIDITY`, `WIND_SPEED`, `PRESSURE`, `PRECIPITATION`
+
+## Error responses
+
+Errors are returned in the standard [Problem Details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457) format. Validation errors include an `errors` object naming each invalid field:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Validation failed",
+  "instance": "/api/readings",
+  "errors": { "timestamp": "must not be null" }
+}
+```
+
+Unexpected server errors return `500` with a generic message. The details are logged on the server and never sent to the client.
+
+## Data storage
+
+Readings are stored in a file-based H2 database at `./data/weather-db`, so data survives application restarts. The table is created automatically on first start. The `data/` folder is excluded from git.
+
+To start with an empty database, stop the application and delete the `data/` folder.
+
 ## Project structure
 
 ```
 src/main/java/com/weather/sensor
-├── WeatherSensorApiApplication.java   # Application entry point
+├── WeatherSensorApiApplication.java      # Application entry point
+├── controller
+│   └── SensorReadingController.java      # REST endpoints
+├── dto
+│   ├── SensorReadingRequest.java         # POST request body, with validation
+│   └── AverageResponse.java              # Average endpoint response
+├── exception
+│   └── GlobalExceptionHandler.java       # Turns errors into Problem Details responses
 ├── model
-│   ├── MetricType.java                # Types of metric a sensor can report
-│   └── SensorReading.java             # A single value reported by a sensor
-└── repository
-    └── SensorReadingRepository.java   # Data access for sensor readings
+│   ├── MetricType.java                   # Supported metric types
+│   └── SensorReading.java                # JPA entity: one reading from one sensor
+├── repository
+│   └── SensorReadingRepository.java      # Database access and average queries
+└── service
+    └── SensorReadingService.java         # Business logic
 ```
 
-## Data model
+## Testing
 
-Each `SensorReading` stores one value from one sensor at a point in time:
+| Test class                         | Type                           | Covers                                                    |
+|------------------------------------|--------------------------------|-----------------------------------------------------------|
+| `SensorReadingRepositoryTest`      | Database (`@DataJpaTest`, H2)  | Average queries, including sensor filtering and empty results |
+| `SensorReadingServiceTest`         | Unit (Mockito)                 | Saving readings, choosing the right query, building the response |
+| `SensorReadingControllerTest`      | Web layer (`@WebMvcTest`)      | Status codes, JSON, request validation and error responses |
+| `WeatherSensorApiApplicationTests` | Smoke (`@SpringBootTest`)      | The application context starts                            |
 
-| Field        | Type            | Description                              |
-|--------------|-----------------|------------------------------------------|
-| `id`         | `Long`          | Auto-generated primary key               |
-| `sensorId`   | `String`        | Identifier of the sensor                 |
-| `metricType` | `MetricType`    | What was measured (e.g. `TEMPERATURE`)   |
-| `value`      | `Double`        | The measured value                       |
-| `timestamp`  | `LocalDateTime` | When the reading was taken               |
+## Known limitations
 
-Supported metric types: `TEMPERATURE`, `HUMIDITY`, `WIND_SPEED`, `PRESSURE`, `PRECIPITATION`.
+- `from` is not yet checked to be before `to`; a reversed range returns `average: null`.
+- No range checks on values (e.g. humidity above 100 % is accepted).
