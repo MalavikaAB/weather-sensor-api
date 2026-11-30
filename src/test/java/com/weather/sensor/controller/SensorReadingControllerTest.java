@@ -1,0 +1,84 @@
+package com.weather.sensor.controller;
+
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDateTime;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.weather.sensor.dto.AverageResponse;
+import com.weather.sensor.model.MetricType;
+import com.weather.sensor.service.SensorReadingService;
+
+@WebMvcTest(SensorReadingController.class)
+class SensorReadingControllerTest {
+
+    private static final String SENSOR_ID = "sensor1";
+    private static final MetricType METRIC_TYPE = MetricType.TEMPERATURE;
+    private static final LocalDateTime FROM = LocalDateTime.of(2026, 1, 1, 0, 0);
+    private static final LocalDateTime TO = LocalDateTime.of(2026, 1, 2, 0, 0);
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private SensorReadingService sensorReadingService;
+
+    @Test
+    void testGetAverage_forSensor_returnsResponse() throws Exception {
+        when(sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO))
+                .thenReturn(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0));
+
+        mockMvc.perform(get("/api/readings/average")
+                        .param("metricType", "TEMPERATURE")
+                        .param("sensorId", SENSOR_ID)
+                        .param("from", "2026-01-01T00:00:00")
+                        .param("to", "2026-01-02T00:00:00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sensorId").value(SENSOR_ID))
+                .andExpect(jsonPath("$.average").value(25.0));
+    }
+
+    @Test
+    void testGetAverage_withoutSensorId_returnsResponseForAllSensors() throws Exception {
+        when(sensorReadingService.getAverage(METRIC_TYPE, null, FROM, TO))
+                .thenReturn(new AverageResponse(METRIC_TYPE, null, FROM, TO, 30.0));
+
+        mockMvc.perform(get("/api/readings/average")
+                        .param("metricType", "TEMPERATURE")
+                        .param("from", "2026-01-01T00:00:00")
+                        .param("to", "2026-01-02T00:00:00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sensorId").doesNotExist())
+                .andExpect(jsonPath("$.average").value(30.0));
+    }
+
+    @Test
+    void testGetAverage_invalidMetricType_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/readings/average")
+                        .param("metricType", "foo")
+                        .param("from", "2026-01-01T00:00:00")
+                        .param("to", "2026-01-02T00:00:00"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(sensorReadingService);
+    }
+
+    @Test
+    void testGetAverage_missingFromInput_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/readings/average")
+                        .param("metricType", "TEMPERATURE")
+                        .param("to", "2026-01-02T00:00:00"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(sensorReadingService);
+    }
+}

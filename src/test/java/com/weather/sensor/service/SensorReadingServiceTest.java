@@ -1,7 +1,6 @@
 package com.weather.sensor.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
@@ -12,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.weather.sensor.dto.AverageResponse;
 import com.weather.sensor.model.MetricType;
 import com.weather.sensor.repository.SensorReadingRepository;
 
@@ -35,10 +35,10 @@ class SensorReadingServiceTest {
         when(sensorReadingRepository.averageForAllSensors(METRIC_TYPE, FROM, TO)).thenReturn(30.0);
 
         // when
-        Double average = sensorReadingService.getAverageForAllSensors(METRIC_TYPE, FROM, TO);
+        AverageResponse response = sensorReadingService.getAverage(METRIC_TYPE, null, FROM, TO);
 
         // then
-        assertEquals(30.0, average);
+        assertEquals(new AverageResponse(METRIC_TYPE, null, FROM, TO, 30.0), response);
     }
 
     @Test
@@ -47,10 +47,10 @@ class SensorReadingServiceTest {
         when(sensorReadingRepository.averageForSensor(SENSOR_ID, METRIC_TYPE, FROM, TO)).thenReturn(25.0);
 
         // when
-        Double average = sensorReadingService.getAverageForSensor(SENSOR_ID, METRIC_TYPE, FROM, TO);
+        AverageResponse response = sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO);
 
         // then
-        assertEquals(25.0, average);
+        assertEquals(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0), response);
     }
 
     @Test
@@ -59,9 +59,9 @@ class SensorReadingServiceTest {
         when(sensorReadingRepository.averageForSensor(SENSOR_ID, METRIC_TYPE, FROM, TO)).thenReturn(null);
 
         // when
-        Double average = sensorReadingService.getAverageForSensor(SENSOR_ID, METRIC_TYPE, FROM, TO);
+        AverageResponse response = sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO);
 
         // then
-        assertNull(average);
+        assertEquals(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, null), response);
     }
 }
