@@ -67,6 +67,19 @@ class SensorReadingControllerTest {
     }
 
     @Test
+    void testSaveReading_sensorIdTooLong_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/readings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"sensorId": "%s", "timestamp": "2026-01-01T10:00:00Z", "metrics": {"TEMPERATURE": 22.5}}
+                                """.formatted("x".repeat(256))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.sensorId").value("size must be between 0 and 255"));
+
+        verifyNoInteractions(sensorReadingService);
+    }
+
+    @Test
     void testSaveReading_invalidMetricType_returnsBadRequest() throws Exception {
         mockMvc.perform(post("/api/readings")
                         .contentType(MediaType.APPLICATION_JSON)
