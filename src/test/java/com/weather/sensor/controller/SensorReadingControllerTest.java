@@ -105,6 +105,19 @@ class SensorReadingControllerTest {
     }
 
     @Test
+    void testSaveReading_futureTimestamp_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/readings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"sensorId": "sensor1", "timestamp": "2999-01-01T10:00:00Z", "metrics": {"TEMPERATURE": 22.5}}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.timestamp").value("must be a date in the past or in the present"));
+
+        verifyNoInteractions(sensorReadingService);
+    }
+
+    @Test
     void testGetAverage_forSensor_returnsResponse() throws Exception {
         when(sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO))
                 .thenReturn(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0, "°C"));
