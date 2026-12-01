@@ -107,7 +107,7 @@ class SensorReadingControllerTest {
     @Test
     void testGetAverage_forSensor_returnsResponse() throws Exception {
         when(sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO))
-                .thenReturn(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0));
+                .thenReturn(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0, "°C"));
 
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "TEMPERATURE")
@@ -116,13 +116,14 @@ class SensorReadingControllerTest {
                         .param("to", "2026-01-02T00:00:00Z"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sensorId").value(SENSOR_ID))
-                .andExpect(jsonPath("$.average").value(25.0));
+                .andExpect(jsonPath("$.average").value(25.0))
+                .andExpect(jsonPath("$.unit").value("°C"));
     }
 
     @Test
     void testGetAverage_withoutSensorId_returnsResponseForAllSensors() throws Exception {
         when(sensorReadingService.getAverage(METRIC_TYPE, null, FROM, TO))
-                .thenReturn(new AverageResponse(METRIC_TYPE, null, FROM, TO, 30.0));
+                .thenReturn(new AverageResponse(METRIC_TYPE, null, FROM, TO, 30.0, "°C"));
 
         mockMvc.perform(get("/api/readings/average")
                         .param("metricType", "TEMPERATURE")

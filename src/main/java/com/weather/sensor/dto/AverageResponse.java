@@ -10,4 +10,5 @@ public record AverageResponse(
         @JsonInclude(JsonInclude.Include.NON_NULL) String sensorId, // omitted from JSON for all sensors
         Instant from,
         Instant to,
-        Double average) {}
+        Double average,
+        String unit) {}

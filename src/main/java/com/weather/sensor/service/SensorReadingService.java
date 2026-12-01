@@ -37,6 +37,6 @@ public class SensorReadingService {
                 ? repository.averageForAllSensors(metricType, from, to)
                 : repository.averageForSensor(sensorId, metricType, from, to);
 
-        return new AverageResponse(metricType, sensorId, from, to, average);
+        return new AverageResponse(metricType, sensorId, from, to, average, metricType.getUnit());
     }
 }

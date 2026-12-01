@@ -102,7 +102,8 @@ GET /api/readings/average?metricType=TEMPERATURE&sensorId=sensor1&from=2026-11-0
   "sensorId": "sensor1",
   "from": "2026-11-01T00:00:00Z",
   "to": "2026-12-01T00:00:00Z",
-  "average": 22.5
+  "average": 22.5,
+  "unit": "°C"
 }
 ```
 
@@ -112,7 +113,15 @@ Responses:
 
 ### Supported metric types
 
-`TEMPERATURE`, `HUMIDITY`, `WIND_SPEED`, `PRESSURE`, `PRECIPITATION`
+| Metric          | Unit   |
+|-----------------|--------|
+| `TEMPERATURE`   | °C     |
+| `HUMIDITY`      | %      |
+| `WIND_SPEED`    | km/h   |
+| `PRESSURE`      | hPa    |
+| `PRECIPITATION` | mm     |
+
+Values are sent and returned in these units; the average response includes the unit.
 
 ## Error responses
 

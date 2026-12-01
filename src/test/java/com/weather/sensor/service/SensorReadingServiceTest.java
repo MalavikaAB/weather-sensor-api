@@ -65,7 +65,7 @@ class SensorReadingServiceTest {
         AverageResponse response = sensorReadingService.getAverage(METRIC_TYPE, null, FROM, TO);
 
         // then
-        assertEquals(new AverageResponse(METRIC_TYPE, null, FROM, TO, 30.0), response);
+        assertEquals(new AverageResponse(METRIC_TYPE, null, FROM, TO, 30.0, "°C"), response);
     }
 
     @Test
@@ -77,7 +77,7 @@ class SensorReadingServiceTest {
         AverageResponse response = sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO);
 
         // then
-        assertEquals(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0), response);
+        assertEquals(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, 25.0, "°C"), response);
     }
 
     @Test
@@ -89,6 +89,6 @@ class SensorReadingServiceTest {
         AverageResponse response = sensorReadingService.getAverage(METRIC_TYPE, SENSOR_ID, FROM, TO);
 
         // then
-        assertEquals(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, null), response);
+        assertEquals(new AverageResponse(METRIC_TYPE, SENSOR_ID, FROM, TO, null, "°C"), response);
     }
 }
