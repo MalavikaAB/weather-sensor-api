@@ -174,6 +174,7 @@ src/main/java/com/weather/sensor
 | `SensorReadingRepositoryTest`      | Database (`@DataJpaTest`, H2)  | Average queries, including sensor filtering and empty results |
 | `SensorReadingServiceTest`         | Unit (Mockito)                 | Saving readings, choosing the right query, building the response |
 | `SensorReadingControllerTest`      | Web layer (`@WebMvcTest`)      | Status codes, JSON, request validation and error responses |
+| `SensorReadingEndToEndTest`        | End-to-end (`@SpringBootTest` on a random port, in-memory H2) | Real HTTP requests through every layer: saving readings, then getting averages for one sensor and for all sensors, with readings outside the date range ignored |
 | `WeatherSensorApiApplicationTests` | Smoke (`@SpringBootTest`)      | The application context starts                            |
 
 ## Known limitations
