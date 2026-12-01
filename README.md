@@ -188,3 +188,4 @@ src/main/java/com/weather/sensor
 - **Database and schema:** PostgreSQL, with the schema managed by Liquibase and `ddl-auto=validate`. `metric_type` as `varchar` without a CHECK constraint, so a new metric only needs a new enum value.
 - **Duplicates and retries:** a unique constraint on `(sensor_id, metric_type, recorded_at)`, with duplicates returning `409 Conflict` or being ignored (idempotent ingestion).
 - **Security:** authentication per sensor (e.g. API keys) and rate limiting on ingestion.
+- **Value validation:** allowed ranges per metric type.
